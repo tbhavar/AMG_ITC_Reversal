@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST ITC Reversal Calculator - India</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: bold;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .result-card h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(255,255,255,0.5);
+        }
+
+        .result-label {
+            font-size: 14px;
+        }
+
+        .result-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .gstr3b-summary {
+            background: #f0f4ff;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .gstr3b-summary h2 {
+            color: #667eea;
+            font-size: 22px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .gstr3b-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .gstr3b-item strong {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .gstr3b-item span {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>GST ITC Reversal Calculator</h1>
+            <p>Calculate ITC Reversal under Rule 42, Rule 43 & Section 17(5) | For GSTR-3B Table 4(B)</p>
+        </div>
+
+        <div class="content">
+            <!-- Turnover Details -->
+            <div class="section">
+                <div class="section-title">📊 Turnover Details (for the period)</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exemptSupplies">Aggregate Value of Exempt Supplies (E) ₹</label>
+                        <input type="number" id="exemptSupplies" placeholder="Enter exempt supplies value" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="totalTurnover">Total Turnover in State (F) ₹</label>
+                        <input type="number" id="totalTurnover" placeholder="Enter total turnover" step="0.01">
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong>Note:</strong> Exempt supplies include: Land sale, Restaurant at 5% GST, Room rent ≤₹7,500 at 5% GST, and any other exempt supplies.
+                </div>
+            </div>
+
+            <!-- Rule 42: Inputs and Input Services -->
+            <div class="section">
+                <div class="section-title">📝 Rule 42: ITC on Inputs & Input Services</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="totalITC">Total ITC (T) ₹</label>
+                        <input type="number" id="totalITC" placeholder="Total ITC available" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="nonBusinessITC">ITC for Non-business use (T1) ₹</label>
+                        <input type="number" id="nonBusinessITC" placeholder="Enter T1" value="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exemptITC">ITC Exclusively for Exempt Supplies (T2) ₹</label>
+                        <input type="number" id="exemptITC" placeholder="Enter T2" value="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="blockedITC">Blocked Credits - Section 17(5) (T3) ₹</label>
+                        <input type="number" id="blockedITC" placeholder="Enter T3 (land-related, etc.)" value="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taxableITC">ITC Exclusively for Taxable Supplies (T4) ₹</label>
+                        <input type="number" id="taxableITC" placeholder="Enter T4" value="0" step="0.01">
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong>Formula:</strong> C1 = T - (T1 + T2 + T3); C2 = C1 - T4; D1 = (E/F) × C2; D2 = 5% of C2; <strong>Reversal = D1 + D2</strong>
+                </div>
+            </div>
+
+            <!-- Rule 43: Capital Goods -->
+            <div class="section">
+                <div class="section-title">🏗️ Rule 43: ITC on Capital Goods</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="commonCapitalITC">ITC on Common Capital Goods (Tc) ₹</label>
+                        <input type="number" id="commonCapitalITC" placeholder="Total common capital goods ITC" value="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="remainingMonths">Remaining Useful Life (months)</label>
+                        <input type="number" id="remainingMonths" placeholder="Max 60 months" value="60" min="1" max="60">
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong>Formula:</strong> Tm = Tc / 60; Tr = Sum of all Tm with remaining life; <strong>Reversal = (E/F) × Tr</strong><br>
+                    <em>Note: For simplicity, this calculates monthly reversal. If multiple capital goods exist, enter aggregate Tc and use weighted average remaining months.</em>
+                </div>
+            </div>
+
+            <!-- Section 17(5) Additional Blocked Credits -->
+            <div class="section">
+                <div class="section-title">🚫 Section 17(5): Other Blocked Credits</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="additionalBlocked">Additional Blocked Credits (if any) ₹</label>
+                        <input type="number" id="additionalBlocked" placeholder="Other blocked credits not covered above" value="0" step="0.01">
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong>Note:</strong> This includes any additional blocked credits under Section 17(5) not already captured in T3 above (e.g., motor vehicles, food & beverages, outdoor catering, etc.)
+                </div>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateReversal()">🧮 Calculate ITC Reversal</button>
+
+            <!-- Results Section -->
+            <div class="results" id="resultsSection">
+                <!-- Rule 42 Results -->
+                <div class="result-card">
+                    <h3>📝 Rule 42: ITC Reversal (Inputs & Input Services)</h3>
+                    <div class="result-item">
+                        <span class="result-label">C1 = T - (T1 + T2 + T3)</span>
+                        <span class="result-value" id="c1Value">₹0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">C2 = C1 - T4 (Common Credit)</span>
+                        <span class="result-value" id="c2Value">₹0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">D1 = (E/F) × C2</span>
+                        <span class="result-value" id="d1Value">₹0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">D2 = 5% of C2</span>
+                        <span class="result-value" id="d2Value">₹0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Rule 42 Reversal (D1 + D2)</span>
+                        <span class="result-value" id="rule42Total">₹0.00</span>
+                    </div>
+                </div>
+
+                <!-- Rule 43 Results -->
+                <div class="result-card">
+                    <h3>🏗️ Rule 43: ITC Reversal (Capital Goods)</h3>
+                    <div class="result-item">
+                        <span class="result-label">Tm = Tc / 60 (Monthly attribution)</span>
+                        <span class="result-value" id="tmValue">₹0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Tr = Tm × (Remaining months / 60)</span>
+                        <span class="result-value" id="trValue">₹0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Rule 43 Reversal = (E/F) × Tr</span>
+                        <span class="result-value" id="rule43Total">₹0.00</span>
+                    </div>
+                </div>
+
+                <!-- Section 17(5) Results -->
+                <div class="result-card">
+                    <h3>🚫 Section 17(5): Blocked Credits</h3>
+                    <div class="result-item">
+                        <span class="result-label">Total Blocked Credits (Section 17(5))</span>
+                        <span class="result-value" id="section17Total">₹0.00</span>
+                    </div>
+                </div>
+
+                <!-- GSTR-3B Summary -->
+                <div class="gstr3b-summary">
+                    <h2>📋 GSTR-3B Table 4(B) - ITC Reversal Summary</h2>
+                    <div class="gstr3b-item">
+                        <strong>Rule 42 of CGST Rules (Inputs & Input Services)</strong>
+                        <span id="gstr42">₹0.00</span>
+                    </div>
+                    <div class="gstr3b-item">
+                        <strong>Rule 43 of CGST Rules (Capital Goods)</strong>
+                        <span id="gstr43">₹0.00</span>
+                    </div>
+                    <div class="gstr3b-item">
+                        <strong>Others - Section 17(5) Blocked Credits</strong>
+                        <span id="gstr17">₹0.00</span>
+                    </div>
+                    <div class="gstr3b-item" style="background: #667eea; color: white; border: none;">
+                        <strong style="color: white;">Total ITC to be Reversed</strong>
+                        <span style="color: white; font-size: 24px;" id="gstrTotal">₹0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatCurrency(amount) {
+            return '₹' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        function calculateReversal() {
+            // Get turnover values
+            const E = parseFloat(document.getElementById('exemptSupplies').value) || 0;
+            const F = parseFloat(document.getElementById('totalTurnover').value) || 0;
+
+            // Validate turnover
+            if (F === 0) {
+                alert('Please enter Total Turnover (F)');
+                return;
+            }
+
+            if (E > F) {
+                alert('Exempt Supplies cannot exceed Total Turnover');
+                return;
+            }
+
+            // Rule 42 calculations
+            const T = parseFloat(document.getElementById('totalITC').value) || 0;
+            const T1 = parseFloat(document.getElementById('nonBusinessITC').value) || 0;
+            const T2 = parseFloat(document.getElementById('exemptITC').value) || 0;
+            const T3 = parseFloat(document.getElementById('blockedITC').value) || 0;
+            const T4 = parseFloat(document.getElementById('taxableITC').value) || 0;
+
+            const C1 = T - (T1 + T2 + T3);
+            const C2 = C1 - T4;
+            const D1 = (E / F) * C2;
+            const D2 = 0.05 * C2;
+            const rule42Reversal = D1 + D2;
+
+            // Rule 43 calculations
+            const Tc = parseFloat(document.getElementById('commonCapitalITC').value) || 0;
+            const remainingMonths = parseFloat(document.getElementById('remainingMonths').value) || 60;
+            const Tm = Tc / 60;
+            const Tr = Tm * (remainingMonths / 60) * 60; // Aggregate remaining credit
+            const rule43Reversal = (E / F) * Tr;
+
+            // Section 17(5) blocked credits
+            const additionalBlocked = parseFloat(document.getElementById('additionalBlocked').value) || 0;
+            const section17Reversal = T3 + additionalBlocked;
+
+            // Total reversal
+            const totalReversal = rule42Reversal + rule43Reversal + section17Reversal;
+
+            // Display Rule 42 results
+            document.getElementById('c1Value').textContent = formatCurrency(C1);
+            document.getElementById('c2Value').textContent = formatCurrency(C2);
+            document.getElementById('d1Value').textContent = formatCurrency(D1);
+            document.getElementById('d2Value').textContent = formatCurrency(D2);
+            document.getElementById('rule42Total').textContent = formatCurrency(rule42Reversal);
+
+            // Display Rule 43 results
+            document.getElementById('tmValue').textContent = formatCurrency(Tm);
+            document.getElementById('trValue').textContent = formatCurrency(Tr);
+            document.getElementById('rule43Total').textContent = formatCurrency(rule43Reversal);
+
+            // Display Section 17(5) results
+            document.getElementById('section17Total').textContent = formatCurrency(section17Reversal);
+
+            // Display GSTR-3B summary
+            document.getElementById('gstr42').textContent = formatCurrency(rule42Reversal);
+            document.getElementById('gstr43').textContent = formatCurrency(rule43Reversal);
+            document.getElementById('gstr17').textContent = formatCurrency(section17Reversal);
+            document.getElementById('gstrTotal').textContent = formatCurrency(totalReversal);
+
+            // Show results
+            document.getElementById('resultsSection').style.display = 'block';
+
+            // Smooth scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Add enter key support for inputs
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculateReversal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
